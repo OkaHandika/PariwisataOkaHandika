@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Info Pariwisata Jawa Tengah</title>
+  <style>
+    :root {
+      --accent:#0b6cff;
+      --danger:#e74c3c;
+      --muted:#555;
+      --radius:12px;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      margin:0;
+      padding:0;
+      background:#f2f6ff;
+    }
+    header {
+      background:linear-gradient(90deg, #0b6cff, #3a8dff);
+      color:#fff;
+      padding:20px;
+      text-align:center;
+    }
+    header h1 { margin:0; }
+    .search { text-align:center; margin:15px; }
+    .search input {
+      padding:10px;
+      width:260px;
+      border:1px solid #ccc;
+      border-radius:var(--radius);
+    }
+    .kategori { text-align:center; margin:10px; }
+    .kategori button {
+      margin:5px;
+      padding:6px 14px;
+      border:none;
+      border-radius:20px;
+      cursor:pointer;
+      background:#ddd;
+    }
+    .kategori button:hover { background:var(--accent); color:#fff; }
+
+    .grid { 
+      display:flex; 
+      flex-wrap:wrap; 
+      gap:20px; 
+      justify-content:center; 
+      padding:10px;
+    }
+    .card {
+      background:#fff;
+      border-radius:var(--radius);
+      box-shadow:0 2px 6px rgba(0,0,0,0.1);
+      overflow:hidden;
+      width:220px;
+      display:flex;
+      flex-direction:column;
+    }
+    .card img { width:100%; height:140px; object-fit:cover; }
+    .card .info { padding:12px; flex:1; display:flex; flex-direction:column; }
+    .card h3 { margin:5px 0; font-size:18px; }
+    .card p { font-size:13px; color:var(--muted); margin:2px 0 10px; }
+    .card button {
+      margin-top:5px;
+      padding:8px 10px;
+      border:none;
+      border-radius:var(--radius);
+      cursor:pointer;
+      color:#fff;
+      font-size:14px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+    }
+    .detailBtn { background:var(--accent); }
+    .favBtn { background:var(--accent); }
+    .favBtn.active { background:var(--danger); }
+
+    #favorit {
+      margin:20px;
+      background:#fff;
+      padding:15px;
+      border-radius:var(--radius);
+      box-shadow:0 2px 5px rgba(0,0,0,0.1);
+      max-width:700px;
+      margin-left:auto;
+      margin-right:auto;
+    }
+    #favorit h3 { margin-top:0; }
+    #listFavorit { list-style:none; padding:0; }
+    #listFavorit li {
+      margin:8px 0;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      border-bottom:1px solid #eee;
+      padding-bottom:5px;
+    }
+    #listFavorit img { width:50px; height:35px; object-fit:cover; border-radius:6px; margin-right:8px; }
+    #listFavorit span { flex:1; }
+    #listFavorit button {
+      background:var(--danger);
+      color:#fff;
+      border:none;
+      padding:4px 10px;
+      border-radius:6px;
+      cursor:pointer;
+    }
+
+    #modal {
+      display:none;
+      position:fixed;
+      top:0;left:0;right:0;bottom:0;
+      background:rgba(0,0,0,0.6);
+      justify-content:center;
+      align-items:center;
+    }
+    #modal .isi {
+      background:#fff;
+      padding:20px;
+      border-radius:var(--radius);
+      max-width:450px;
+      text-align:center;
+    }
+    #modal img {
+      width:100%;
+      height:220px;
+      object-fit:cover;
+      border-radius:var(--radius);
+      margin-bottom:15px;
+    }
+    #modal h2 { margin:10px 0 5px; }
+    #modal p { margin:5px 0; }
+    #modal button {
+      margin-top:15px;
+      background:var(--accent);
+      color:#fff;
+      border:none;
+      padding:6px 12px;
+      border-radius:var(--radius);
+      cursor:pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Info Pariwisata Jawa Tengah</h1>
+    <p>Daftar tempat wisata di Indonesia — cari, beri kategori, dan simpan favoritmu.</p>
+  </header>
+
+  <div class="search">
+    <input type="text" id="cari" placeholder="Cari wisata...">
+  </div>
+
+  <div class="kategori">
+    <button onclick="filterKategori('Semua')">Semua</button>
+    <button onclick="filterKategori('Gunung')">Gunung</button>
+    <button onclick="filterKategori('Pantai')">Pantai</button>
+    <button onclick="filterKategori('Budaya')">Budaya</button>
+    <button onclick="filterKategori('Alam')">Alam</button>
+  </div>
+
+  <div class="grid" id="list"></div>
+
+  <div id="favorit">
+    <h3>Tempat Wisata Favorit Saya</h3>
+    <ul id="listFavorit"></ul>
+  </div>
+
+  <div id="modal">
+    <div class="isi">
+      <img id="detailImg" src="">
+      <h2 id="detailNama"></h2>
+      <p id="detailLokasi"></p>
+      <p id="detailKategori"></p>
+      <p id="detailDesk"></p>
+      <button onclick="tutupModal()">Tutup</button>
+    </div>
+  </div>
+
+<script>
+  const wisata = [
+    {id:1, nama:"Gunung Merbabu", lokasi:"Boyolali", kategori:"Gunung", desk:"Gunung indah dengan jalur pendakian populer.", img:"merbabu.jpg"},
+    {id:2, nama:"Pantai Menganti", lokasi:"Kebumen", kategori:"Pantai", desk:"Pantai pasir putih dengan tebing hijau yang indah.", img:"menganti.jpg"},
+    {id:3, nama:"Candi Borobudur", lokasi:"Magelang", kategori:"Budaya", desk:"Candi Buddha terbesar di dunia, warisan UNESCO.", img:"borobudur.jpg"},
+    {id:4, nama:"Dieng Plateau", lokasi:"Wonosobo", kategori:"Alam", desk:"Dataran tinggi dengan kawah, telaga, dan budaya unik.", img:"dieng.jpg"},
+    {id:5, nama:"Gunung Slamet", lokasi:"Purbalingga", kategori:"Gunung", desk:"Gunung tertinggi di Jawa Tengah dengan panorama indah.", img:"slamet.jpg"},
+    {id:6, nama:"Pantai Teluk Penyu", lokasi:"Cilacap", kategori:"Pantai", desk:"Pantai populer di Cilacap dekat benteng peninggalan sejarah.", img:"telukpenyu.jpg"}
+  ];
+
+  let favorit = JSON.parse(localStorage.getItem("favorit") || "[]");
+  let kategoriAktif = "Semua";
+
+  function tampilkan(data){
+    const list = document.getElementById("list");
+    list.innerHTML = "";
+    data.forEach(w=>{
+      const card = document.createElement("div");
+      card.className="card";
+      const aktif = favorit.includes(w.id) ? "active" : "";
+      const icon = favorit.includes(w.id) ? "❤️" : "🤍";
+      const teks = favorit.includes(w.id) ? "Batalkan Favorit" : "Tambah Favorit";
+      card.innerHTML = `
+        <img src="${w.img}">
+        <div class="info">
+          <h3>${w.nama}</h3>
+          <p>${w.lokasi} • ${w.kategori}</p>
+          <button class="detailBtn" onclick="detail(${w.id})">Detail</button>
+          <button class="favBtn ${aktif}" onclick="tambahFavorit(${w.id})">${icon} ${teks}</button>
+        </div>`;
+      list.appendChild(card);
+    });
+  }
+
+  function filterKategori(kat){
+    kategoriAktif = kat;
+    filterData();
+  }
+
+  function filterData(){
+    let q = document.getElementById("cari").value.toLowerCase();
+    let hasil = wisata.filter(w=>
+      (kategoriAktif=="Semua" || w.kategori==kategoriAktif) &&
+      w.nama.toLowerCase().includes(q)
+    );
+    tampilkan(hasil);
+    if(hasil.length==0) document.getElementById("list").innerHTML="<p>Wisata tidak ditemukan</p>";
+  }
+
+  function detail(id){
+    let w = wisata.find(x=>x.id==id);
+    document.getElementById("detailImg").src = w.img;
+    document.getElementById("detailNama").innerText = w.nama;
+    document.getElementById("detailLokasi").innerText = "Lokasi: "+w.lokasi;
+    document.getElementById("detailKategori").innerText = "Kategori: "+w.kategori;
+    document.getElementById("detailDesk").innerText = w.desk;
+    document.getElementById("modal").style.display="flex";
+  }
+  function tutupModal(){ document.getElementById("modal").style.display="none"; }
+
+  function tambahFavorit(id){
+    if(favorit.includes(id)){
+      favorit = favorit.filter(f=>f!==id);
+    } else {
+      favorit.push(id);
+    }
+    localStorage.setItem("favorit", JSON.stringify(favorit));
+    filterData();
+    renderFavorit();
+  }
+
+  function renderFavorit(){
+    const ul = document.getElementById("listFavorit");
+    ul.innerHTML="";
+    if(favorit.length==0){ ul.innerHTML="<li>Belum ada favorit</li>"; return; }
+    favorit.forEach(id=>{
+      let w = wisata.find(x=>x.id==id);
+      if(w){
+        let li = document.createElement("li");
+        li.innerHTML = `
+          <img src="${w.img}">
+          <span>${w.nama} (${w.lokasi})</span>
+          <button onclick="tambahFavorit(${w.id})">Hapus</button>
+        `;
+        ul.appendChild(li);
+      }
+    });
+  }
+
+  document.getElementById("cari").addEventListener("input", filterData);
+
+  tampilkan(wisata);
+  renderFavorit();
+</script>
+</body>
+</html>
