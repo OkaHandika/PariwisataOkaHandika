@@ -164,6 +164,7 @@ $destinasiQuery = mysqli_query($conn, "
     <a href="user.php">👤 User</a>
     <a href="kategori.php">📂 Kategori</a>
     <a href="wisata.php">🗺️ Wisata</a>
+    <a href="favorit1.php">⭐ Favorit</a>
 </div>
 
 <div class="main-content">

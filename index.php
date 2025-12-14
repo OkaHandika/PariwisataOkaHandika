@@ -5,6 +5,7 @@ include 'koneksi.php';
 $jumlah_user = mysqli_num_rows(mysqli_query($conn, "SELECT * FROM user"));
 $jumlah_kategori = mysqli_num_rows(mysqli_query($conn, "SELECT * FROM kategori"));
 $jumlah_wisata = mysqli_num_rows(mysqli_query($conn, "SELECT * FROM destinasi"));
+$jumlah_favorit = mysqli_num_rows(mysqli_query($conn, "SELECT * FROM favorit"));
 ?>
 
 <!DOCTYPE html>
@@ -78,6 +79,7 @@ $jumlah_wisata = mysqli_num_rows(mysqli_query($conn, "SELECT * FROM destinasi"))
     <a href="user.php">👤 User</a>
     <a href="kategori.php">📂 Kategori</a>
     <a href="wisata.php">🗺️ Wisata</a>
+    <a href="favorit1.php">⭐ Favorit</a>
 </div>
 
 <div class="main-content">
@@ -97,6 +99,11 @@ $jumlah_wisata = mysqli_num_rows(mysqli_query($conn, "SELECT * FROM destinasi"))
         <div class="box">
             <h3>Jumlah Wisata</h3>
             <p><?= $jumlah_wisata ?></p>
+        </div>
+
+        <div class="box">
+            <h3>Favorit</h3>
+            <p><?= $jumlah_favorit ?></p>
         </div>
     </div>
 </div>

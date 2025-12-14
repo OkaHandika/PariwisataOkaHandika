@@ -204,6 +204,7 @@ $result = mysqli_query($conn, "SELECT * FROM user ORDER BY id_user ASC");
         <a href="user.php">👤 User</a>
         <a href="kategori.php">📂 Kategori</a>
         <a href="wisata.php">🗺️ Wisata</a>
+        <a href="favorit1.php">⭐ Favorit</a>
     </aside>
 
     <main class="main-content">
